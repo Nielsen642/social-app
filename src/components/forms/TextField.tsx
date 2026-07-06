@@ -203,7 +203,7 @@ export function createInput(Component: typeof TextInput) {
 
     const refs = mergeRefs([ctx.inputRef, inputRef!].filter(Boolean))
 
-    const flattened = StyleSheet.flatten([
+    const flattened = StyleSheet.flatten<TextStyle>([
       a.relative,
       a.z_20,
       a.flex_1,
@@ -309,50 +309,38 @@ export function LabelText({
   )
 }
 
-export function Icon({icon: Comp}: {icon: React.ComponentType<SVGIconProps>}) {
+/**
+ * Resolves the icon color to match the field's current interaction state
+ * (default, hovered, focused, and their error variants). Must be used within a
+ * `Root`. Shared by `Icon` and by trailing accessories so they track
+ * focus/hover in lockstep with the leading icon.
+ */
+export function useIconStyle(): TextStyle {
   const t = useTheme()
   const ctx = useContext(Context)
-  const {hover, focus, errorHover, errorFocus} = useMemo(() => {
-    const hover: TextStyle[] = [
-      {
-        color: t.palette.contrast_800,
-      },
-    ]
-    const focus: TextStyle[] = [
-      {
-        color: t.palette.primary_500,
-      },
-    ]
-    const errorHover: TextStyle[] = [
-      {
-        color: t.palette.negative_500,
-      },
-    ]
-    const errorFocus: TextStyle[] = [
-      {
-        color: t.palette.negative_500,
-      },
-    ]
-
-    return {
-      hover,
-      focus,
-      errorHover,
-      errorFocus,
+  return useMemo(() => {
+    if (ctx.focused) {
+      return {
+        color: ctx.isInvalid ? t.palette.negative_500 : t.palette.primary_500,
+      }
     }
-  }, [t])
+    if (ctx.hovered) {
+      return {
+        color: ctx.isInvalid ? t.palette.negative_500 : t.palette.contrast_800,
+      }
+    }
+    return {color: t.palette.contrast_500}
+  }, [t, ctx.focused, ctx.hovered, ctx.isInvalid])
+}
+
+export function Icon({icon: Comp}: {icon: React.ComponentType<SVGIconProps>}) {
+  const iconStyle = useIconStyle()
 
   return (
     <View style={[a.z_20, a.pr_xs]}>
       <Comp
         size="md"
-        style={[
-          {color: t.palette.contrast_500, pointerEvents: 'none', flexShrink: 0},
-          ctx.hovered ? hover : {},
-          ctx.focused ? focus : {},
-          ctx.isInvalid && ctx.hovered ? errorHover : {},
-          ctx.isInvalid && ctx.focused ? errorFocus : {},
-        ]}
+        style={[{pointerEvents: 'none', flexShrink: 0}, iconStyle]}
       />
     </View>
   )

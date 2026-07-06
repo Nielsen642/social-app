@@ -1,7 +1,7 @@
 import {View} from 'react-native'
 import {useLingui} from '@lingui/react/macro'
 
-import {atoms as a} from '#/alf'
+import {atoms as a, platform} from '#/alf'
 import {Button, ButtonIcon} from '#/components/Button'
 import {DateField} from '#/components/forms/DateField'
 import {toSimpleDateString} from '#/components/forms/DateField/utils'
@@ -41,7 +41,7 @@ export function ClearableDateField({
          */
         value={active ? value : ''}
         placeholder={l({
-          message: 'Any time',
+          message: 'Any date',
           comment: 'Placeholder text for a date picker',
         })}
         accessibilityHint={accessibilityHint}
@@ -64,7 +64,14 @@ export function ClearableDateField({
           style={[
             a.absolute,
             a.justify_center,
-            {top: 0, bottom: 0, right: 16},
+            {
+              top: 0,
+              bottom: 0,
+              right: platform({
+                web: 16,
+                default: 8,
+              }),
+            },
           ]}>
           <Button
             label={l`Clear date`}

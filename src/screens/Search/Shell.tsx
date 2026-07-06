@@ -570,7 +570,7 @@ export function SearchScreenShell({
                       style={[a.px_sm]}
                       onPress={onPressCancelSearch}
                       hitSlop={HITSLOP_10}>
-                      <ButtonIcon icon={ArrowLeftIcon} />
+                      <ButtonIcon icon={ArrowLeftIcon} size="lg" />
                     </Button>
                   )}
                   <View style={[a.flex_1]}>
@@ -588,8 +588,28 @@ export function SearchScreenShell({
                       fixedParams={Boolean(fixedParams)}
                       onSelectProfile={onSelectProfile}
                       onSelectSearch={onSelectSearch}
+                      accessory={
+                        advancedSearchV2Enabled ? (
+                          <AdvancedSearchDialog
+                            q={searchText}
+                            filters={filters}
+                            onSubmit={onSubmitAdvanced}
+                          />
+                        ) : null
+                      }
                     />
                   </View>
+                  {showFilters && advancedSearchV2Enabled ? (
+                    <Button
+                      accessibilityRole="button"
+                      size="large"
+                      color="secondary"
+                      shape="round"
+                      label={l`Share this search`}
+                      onPress={onShareSearch}>
+                      <ButtonIcon icon={ShareIcon} />
+                    </Button>
+                  ) : null}
                 </View>
               </View>
 
@@ -601,25 +621,6 @@ export function SearchScreenShell({
                   />
                 </View>
               )}
-
-              {showFilters && advancedSearchV2Enabled ? (
-                <View style={[a.flex_row, a.align_center, a.gap_sm]}>
-                  <AdvancedSearchDialog
-                    q={searchText}
-                    filters={filters}
-                    onSubmit={onSubmitAdvanced}
-                  />
-                  <Button
-                    accessibilityRole="button"
-                    size="small"
-                    color="secondary"
-                    shape="round"
-                    label={l`Share this search`}
-                    onPress={onShareSearch}>
-                    <ButtonIcon icon={ShareIcon} />
-                  </Button>
-                </View>
-              ) : null}
             </View>
           </View>
         </Layout.Center>

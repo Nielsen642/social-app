@@ -1,14 +1,15 @@
 import {useMemo, useRef, useState} from 'react'
-import {type ScrollView, View} from 'react-native'
+import {Pressable, type ScrollView, View} from 'react-native'
 import {Plural, Trans, useLingui} from '@lingui/react/macro'
 
+import {HITSLOP_10} from '#/lib/constants'
 import {
   countActiveFilters,
   FILTER_PARAM_KEYS,
   hasActiveFilters,
   type SearchFilters,
 } from '#/screens/Search/searchParams'
-import {atoms as a, native, useBreakpoints, useTheme} from '#/alf'
+import {atoms as a, useBreakpoints, useTheme} from '#/alf'
 import {Admonition} from '#/components/Admonition'
 import {Button, ButtonIcon, ButtonText} from '#/components/Button'
 import * as Dialog from '#/components/Dialog'
@@ -51,6 +52,12 @@ export function AdvancedSearchDialog({
   const t = useTheme()
   const control = Dialog.useDialogControl()
   const filtersActive = hasActiveFilters(filters)
+  /*
+   * Rendered as the SearchInput's trailing accessory, so it lives within
+   * TextField.Root and can mirror the leading MagnifyingGlass icon's
+   * focus/hover coloring via useIconStyle.
+   */
+  const iconStyle = TextField.useIconStyle()
   const stateKey = useMemo(
     () =>
       JSON.stringify([q, ...FILTER_PARAM_KEYS.map(key => filters[key] ?? '')]),
@@ -59,23 +66,21 @@ export function AdvancedSearchDialog({
 
   return (
     <>
-      <View style={[a.relative]}>
-        <Button
-          label={l`Open advanced search options`}
-          size="small"
-          color="secondary"
-          style={native([a.py_sm, a.px_sm])}
+      <View style={[a.relative, a.z_20]}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={l`Open advanced search options`}
+          accessibilityHint=""
+          hitSlop={HITSLOP_10}
+          style={[a.pr_xs]}
           onPress={() => {
             ax.metric('search:advanced:press', {
               filterCount: countActiveFilters(filters),
             })
             control.open()
           }}>
-          <ButtonIcon icon={SettingsSliderIcon} />
-          <ButtonText>
-            <Trans>Advanced search</Trans>
-          </ButtonText>
-        </Button>
+          <SettingsSliderIcon size="md" style={[{flexShrink: 0}, iconStyle]} />
+        </Pressable>
         {filtersActive && (
           <View
             accessible={false}
@@ -288,6 +293,19 @@ function DialogInner({
         <View style={[twoColumn ? a.flex_row : a.flex_col, a.gap_xl]}>
           <View style={[a.flex_1]}>
             <TextField.LabelText>
+              <Trans>None of these words</Trans>
+            </TextField.LabelText>
+            <ClearableInput
+              label={l`None of these words`}
+              defaultValue={negatedWords}
+              placeholder={suggestions[suggestion].none}
+              onChangeText={setNegatedWords}
+              onSubmitEditing={handlePressSearch}
+            />
+          </View>
+
+          <View style={[a.flex_1]}>
+            <TextField.LabelText>
               <Trans>This exact phrase</Trans>
             </TextField.LabelText>
             <ClearableInput
@@ -298,19 +316,6 @@ function DialogInner({
                 comment: 'Advanced search: Example of an “exact phrase” search',
               })}
               onChangeText={setExactPhrase}
-              onSubmitEditing={handlePressSearch}
-            />
-          </View>
-
-          <View style={[a.flex_1]}>
-            <TextField.LabelText>
-              <Trans>None of these words</Trans>
-            </TextField.LabelText>
-            <ClearableInput
-              label={l`None of these words`}
-              defaultValue={negatedWords}
-              placeholder={suggestions[suggestion].none}
-              onChangeText={setNegatedWords}
               onSubmitEditing={handlePressSearch}
             />
           </View>

@@ -5,7 +5,7 @@ import {useLingui} from '@lingui/react/macro'
 import {HITSLOP_10} from '#/lib/constants'
 import {mergeRefs} from '#/lib/merge-refs'
 import {listenFocusSearch} from '#/state/events'
-import {atoms as a, useTheme} from '#/alf'
+import {atoms as a, useTheme, web} from '#/alf'
 import {Button, ButtonIcon} from '#/components/Button'
 import * as TextField from '#/components/forms/TextField'
 import {MagnifyingGlass_Stroke2_Corner0_Rounded as MagnifyingGlassIcon} from '#/components/icons/MagnifyingGlass'
@@ -20,6 +20,12 @@ type Props = Omit<TextField.InputProps, 'label'> & {
   onClearText?: () => void
   hotkey?: boolean
   ref?: React.Ref<TextInput>
+  /**
+   * Optional element rendered as a trailing accessory inside the input bar, to
+   * the right of the text. Sits alongside the clear (X) button when both are
+   * visible. Used by the Search screen for the advanced-search trigger.
+   */
+  accessory?: React.ReactNode
 }
 
 export function SearchInput({
@@ -28,6 +34,7 @@ export function SearchInput({
   onClearText,
   hotkey,
   ref,
+  accessory,
   ...rest
 }: Props) {
   const t = useTheme()
@@ -59,41 +66,36 @@ export function SearchInput({
           autoCorrect={false}
           autoComplete="off"
           autoCapitalize="none"
-          style={[
-            showClear
-              ? {
-                  paddingRight: 24,
-                }
-              : {},
-          ]}
           {...rest}
         />
-      </TextField.Root>
 
-      {showClear && (
         <View
-          style={[
-            a.absolute,
-            a.z_20,
-            a.my_auto,
-            a.inset_0,
-            a.justify_center,
-            a.pr_sm,
-            {left: 'auto'},
-          ]}>
-          <Button
-            testID="searchTextInputClearBtn"
-            onPress={onClearText}
-            label={l`Clear search query`}
-            hitSlop={HITSLOP_10}
-            size="tiny"
-            shape="round"
-            variant="ghost"
-            color="secondary">
-            <ButtonIcon icon={X} size="xs" />
-          </Button>
+          style={[a.z_20, a.flex_row, a.align_center, a.gap_xs]}
+          /*
+           * These controls live inside TextField.Root, whose web onClick
+           * focuses the input. Stop clicks here from bubbling up so pressing the
+           * clear button or accessory doesn't also refocus the input (which
+           * would reopen the autocomplete dropdown).
+           */
+          {...web({
+            onClick: (e: React.MouseEvent) => e.stopPropagation(),
+          })}>
+          {showClear && (
+            <Button
+              testID="searchTextInputClearBtn"
+              onPress={onClearText}
+              label={l`Clear search query`}
+              hitSlop={HITSLOP_10}
+              size="tiny"
+              shape="round"
+              variant="ghost"
+              color="secondary">
+              <ButtonIcon icon={X} size="xs" />
+            </Button>
+          )}
+          {accessory}
         </View>
-      )}
+      </TextField.Root>
     </View>
   )
 }
